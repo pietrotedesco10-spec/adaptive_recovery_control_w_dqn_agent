@@ -100,6 +100,10 @@ Run these commands from the project root in a Windows PowerShell terminal (`py` 
 4. In AnyLogic, set `experiment mode = 3` and run the **Simulation** experiment. AnyLogic sends each DQN decision state to the Python server and receives the selected action.
 5. For a faster run, click **Virtual** in the AnyLogic simulation speed controls.
 
+## License
+
+The code, the data and the trained network in this repository are released under the MIT License (see `LICENSE`).
+
 ## Citation
 
 Tedesco, P. (2026). *Adaptive Recovery Control in Human-Centred Production Systems: A Deep Reinforcement Learning Framework for Fatigue-Aware Scheduling*. Master's thesis, University of Naples Federico II.
