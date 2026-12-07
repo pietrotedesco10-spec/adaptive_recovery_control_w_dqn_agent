@@ -10,14 +10,20 @@ from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parents[1]
-MODEL_PATH = Path(r"C:\Users\pietr\Models\rl_agent_multi_op\rl_agent_multi_op.alp")
+MODEL_PATH = Path(
+    os.environ.get("FATIGUE_RL_MODEL_PATH", BASE_DIR / "rl_agent_multi_op.alp")
+)
 ANYLOGIC_EXE = Path(
-    r"C:\Program Files\AnyLogic 8.9 Personal Learning Edition\AnyLogic.exe"
+    os.environ.get(
+        "ANYLOGIC_EXE",
+        r"C:\Program Files\AnyLogic 8.9 Personal Learning Edition\AnyLogic.exe",
+    )
 )
 EXPERIMENT_NAME = "Simulation"
 DATA_DIR = BASE_DIR / "data" / "anylogic_logs"
 RUN_LOG_DIR = BASE_DIR / "results" / "csv"
-COMPILE_MARKER = 'Compile "rl_agent_multi_op"'
+# Prefix of the AnyLogic compile message, so it also matches "rl_agent_multi_op_clean".
+COMPILE_MARKER = 'Compile "rl_agent_multi_op'
 
 
 def process_ids(image_name: str) -> set[int]:
@@ -178,6 +184,7 @@ def run_simulation(
             "FATIGUE_RL_MODE": str(mode),
             "FATIGUE_RL_BASELINE": str(baseline),
             "FATIGUE_RL_SEED": str(seed),
+            "FATIGUE_RL_PROJECT_ROOT": str(BASE_DIR),
         }
     )
 

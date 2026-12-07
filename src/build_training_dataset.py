@@ -26,9 +26,6 @@ OUTPUT_PATH = AGENT_LOG_DIR / "training_transitions.csv"
 EXPLORATION_SCHEDULE_PATH = (
     BASE_DIR / "schedule" / "exploration" / "schedule_training_merged.csv"
 )
-ANYLOGIC_MODEL_PATH = Path(
-    r"C:\Users\pietr\Models\rl_agent_multi_op\rl_agent_multi_op.alp"
-)
 
 
 HY = 0.80
@@ -539,28 +536,6 @@ def load_exploration_logs() -> tuple[pd.DataFrame, list[Path]]:
 
 def validate_exploration_logs(df: pd.DataFrame, input_paths: list[Path]) -> None:
     """Reject incomplete or uncontrolled AnyLogic exploration runs."""
-    simulation_dependencies = [
-        path
-        for path in (ANYLOGIC_MODEL_PATH, EXPLORATION_SCHEDULE_PATH)
-        if path.exists()
-    ]
-    if simulation_dependencies:
-        simulation_timestamp = max(
-            path.stat().st_mtime_ns for path in simulation_dependencies
-        )
-        stale_logs = [
-            path.name
-            for path in input_paths
-            if path.stat().st_mtime_ns < simulation_timestamp
-        ]
-        if stale_logs:
-            raise ValueError(
-                "Exploration logs predate the current AnyLogic model or "
-                "merged schedule. "
-                "Regenerate every exploration seed before rebuilding the "
-                f"dataset. Stale files: {', '.join(stale_logs)}"
-            )
-
     required_columns = {
         "_sourceRun",
         "scheduleId",

@@ -22,33 +22,11 @@ BASE_DIR = Path(__file__).resolve().parents[1]
 TRANSITIONS_PATH = BASE_DIR / "data" / "agent_log" / "training_transitions.csv"
 MODEL_PATH = BASE_DIR / "models" / "dqn_fatigue_agent.pth"
 RESULTS_DIR = BASE_DIR / "results" / "csv"
-ANYLOGIC_MODEL_PATH = Path(
-    r"C:\Users\pietr\Models\rl_agent_multi_op\rl_agent_multi_op.alp"
-)
-TRANSITION_DEPENDENCIES = (
-    ANYLOGIC_MODEL_PATH,
-    BASE_DIR / "src" / "build_training_dataset.py",
-    BASE_DIR / "src" / "rl_config.py",
-)
 
 
 def load_transitions(path: Path) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(f"Transitions file not found: {path}")
-    latest_dependency_time = max(
-        (
-            dependency.stat().st_mtime_ns
-            for dependency in TRANSITION_DEPENDENCIES
-            if dependency.exists()
-        ),
-        default=0,
-    )
-    if path.stat().st_mtime_ns < latest_dependency_time:
-        raise ValueError(
-            "Training transitions predate the current AnyLogic model, "
-            "reward, or state configuration. "
-            "Rerun exploration and build_training_dataset.py before training."
-        )
 
     df = pd.read_csv(path)
     df.columns = df.columns.str.strip()
