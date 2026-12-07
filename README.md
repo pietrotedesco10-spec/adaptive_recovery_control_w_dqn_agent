@@ -28,14 +28,15 @@ The AnyLogic model reads schedules from `schedule/` and writes its logs to `data
 
 ## Reproducing the results from the published logs
 
-The logs of all runs are included, so the result tables can be recomputed without AnyLogic:
+The logs of all runs are included, so the dataset and the result tables can be recomputed without AnyLogic:
 
 ```
 python src/analyze_experiments.py
+python src/build_training_dataset.py
 python src/train_from_transitions.py
 ```
 
-`analyze_experiments.py` computes the KPI tables and figures from the logs in `data/anylogic_logs/` (50 seeds per policy). Charts of a single run use seed 1 (`EXAMPLE_SEED` in the script). `train_from_transitions.py` retrains the DQN from `data/agent_log/training_transitions.csv` and overwrites `models/dqn_fatigue_agent.pth`, so keep a copy of the published network if you want to compare the two.
+`analyze_experiments.py` computes the KPI tables and figures from the logs in `data/anylogic_logs/` (50 seeds per policy). Charts of a single run use seed 1 (`EXAMPLE_SEED` in the script). `build_training_dataset.py` rebuilds `data/agent_log/training_transitions.csv` from the exploration logs of seeds 1 to 10 and overwrites it. The rebuilt values equal the published ones up to floating-point rounding. `train_from_transitions.py` retrains the DQN from `data/agent_log/training_transitions.csv` and overwrites `models/dqn_fatigue_agent.pth`, so keep a copy of the published network if you want to compare the two.
 
 ## Python scripts
 
