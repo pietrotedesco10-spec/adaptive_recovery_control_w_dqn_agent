@@ -12,11 +12,9 @@ This project combines Python-generated job schedules, an AnyLogic simulation of 
 | `data/anylogic_logs/` | Event and decision logs exported by AnyLogic for each seed. |
 | `data/agent_log/` | Transition dataset used to train the DQN. |
 | `models/` | Trained DQN checkpoint (`dqn_fatigue_agent.pth`). |
-| `results/csv/` | KPI tables, training history, and batch-run logs. |
-| `results/figures/` | Simulation and performance figures. |
-| `results/schedule/` | Figures of the generated schedules. |
+| `results/csv/` | KPI tables, per-seed indicators, and GA and training histories. |
 | `rl_agent_multi_op.alp` | AnyLogic simulation model. |
-| `docs/state_and_training.md` | The 33 state features, the exploration policy and the training settings. |
+| `thesis/` | Master's thesis (PDF) with the full description of the model, the state, the reward and the results. |
 
 The AnyLogic model reads schedules from `schedule/` and writes its logs to `data/anylogic_logs/`. Both paths are relative to the project root. The batch scripts pass the root to the model in the environment variable `FATIGUE_RL_PROJECT_ROOT`. When the model is run by hand, the root is the folder from which AnyLogic runs it, normally the folder of the `.alp` file.
 
@@ -36,7 +34,7 @@ python src/build_training_dataset.py
 python src/train_from_transitions.py
 ```
 
-`analyze_experiments.py` computes the KPI tables and figures from the logs in `data/anylogic_logs/` (50 seeds per policy). Charts of a single run use seed 1 (`EXAMPLE_SEED` in the script). `build_training_dataset.py` rebuilds `data/agent_log/training_transitions.csv` from the exploration logs of seeds 1 to 10 and overwrites it. The rebuilt values equal the published ones up to floating-point rounding. `train_from_transitions.py` retrains the DQN from `data/agent_log/training_transitions.csv` and overwrites `models/dqn_fatigue_agent.pth`, so keep a copy of the published network if you want to compare the two.
+`analyze_experiments.py` computes the KPI tables and figures from the logs in `data/anylogic_logs/` (50 seeds per policy) and writes the figures to `results/figures/`. Charts of a single run use seed 1 (`EXAMPLE_SEED` in the script). `build_training_dataset.py` rebuilds `data/agent_log/training_transitions.csv` from the exploration logs of seeds 1 to 10 and overwrites it. The rebuilt values equal the published ones up to floating-point rounding. `train_from_transitions.py` retrains the DQN from `data/agent_log/training_transitions.csv` and overwrites `models/dqn_fatigue_agent.pth`, so keep a copy of the published network if you want to compare the two.
 
 ## Python scripts
 
@@ -104,7 +102,7 @@ Run these commands from the project root in a Windows PowerShell terminal (`py` 
 
 ## License
 
-The code, the data and the trained network in this repository are released under the MIT License (see `LICENSE`).
+The code, the data and the trained network in this repository are released under the MIT License (see `LICENSE`). The thesis in `thesis/` is not covered by this license.
 
 ## Citation
 
