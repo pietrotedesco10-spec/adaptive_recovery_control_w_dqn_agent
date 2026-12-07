@@ -112,7 +112,7 @@ def normalize_event_log(df: pd.DataFrame) -> pd.DataFrame:
         if col in df.columns:
             df[col] = df[col].astype(str).str.strip()
 
-    df = df.dropna(subset=["timestamp"]).sort_values("timestamp").reset_index(drop=True)
+    df = df.dropna(subset=["timestamp"]).sort_values("timestamp", kind="stable").reset_index(drop=True)
     return df
 
 
@@ -141,7 +141,7 @@ def normalize_decision_log(df: pd.DataFrame) -> pd.DataFrame:
             df[col] = df[col].astype(str).str.strip()
 
     if "decisionTime" in df.columns:
-        df = df.dropna(subset=["decisionTime"]).sort_values("decisionTime").reset_index(drop=True)
+        df = df.dropna(subset=["decisionTime"]).sort_values("decisionTime", kind="stable").reset_index(drop=True)
 
     if "selectedAction" in df.columns:
         df["selectedActionName"] = df["selectedAction"].map(ACTION_NAMES).fillna("unknown")
@@ -167,7 +167,7 @@ def estimate_time_exposure(event_df: pd.DataFrame, threshold: float) -> float:
 
     total = 0.0
     for _, group in event_df.groupby("operator"):
-        group = group.sort_values("timestamp").reset_index(drop=True)
+        group = group.sort_values("timestamp", kind="stable").reset_index(drop=True)
         if len(group) < 2:
             continue
         ts = group["timestamp"].to_numpy(float)
@@ -213,7 +213,7 @@ def estimate_working_fatigue(event_df: pd.DataFrame) -> tuple[float, float]:
 
     for _, group in df.groupby("operator"):
         open_tasks: dict[str, list[pd.Series]] = {}
-        for _, row in group.sort_values("timestamp").iterrows():
+        for _, row in group.sort_values("timestamp", kind="stable").iterrows():
             activity = str(row["activity"])
             if not re.fullmatch(r"job_\d+_task_\d+_[A-D]", activity):
                 continue
@@ -253,7 +253,7 @@ def estimate_time_weighted_average_fatigue(event_df: pd.DataFrame) -> float:
     total_time = 0.0
 
     for _, group in event_df.groupby("operator"):
-        group = group.sort_values("timestamp").reset_index(drop=True)
+        group = group.sort_values("timestamp", kind="stable").reset_index(drop=True)
 
         if len(group) < 2:
             continue
@@ -348,7 +348,7 @@ def extract_recovery_intervals(event_df: pd.DataFrame) -> dict[str, list[tuple[f
     intervals: dict[str, list[tuple[float, float]]] = {}
 
     for operator, group in rec.groupby("operator"):
-        group = group.sort_values("timestamp").reset_index(drop=True)
+        group = group.sort_values("timestamp", kind="stable").reset_index(drop=True)
         open_s = open_d = None
         for _, row in group.iterrows():
             ev  = str(row["event"]).strip().lower()
@@ -442,7 +442,7 @@ def compute_rest_overlap_components(event_df: pd.DataFrame) -> dict[str, float]:
     for operator, group in rests.groupby("operator"):
         open_rest: tuple[float, str] | None = None
 
-        for _, row in group.sort_values("timestamp").iterrows():
+        for _, row in group.sort_values("timestamp", kind="stable").iterrows():
             event = str(row["event"]).strip().lower()
             timestamp = float(row["timestamp"])
             rest_type = (
@@ -1557,7 +1557,7 @@ def _task_recovery_timeline_charts() -> None:
             print(f"  [skip] task/recovery timeline - no log found for {label}")
             continue
 
-        event_path = max(event_logs, key=lambda path: path.stat().st_mtime)
+        event_path = example_event_log(event_logs)
         safe_name = (
             label.lower()
             .replace(" ", "_")
@@ -1644,7 +1644,7 @@ def _executed_schedule_variation_chart(
         print(f"  [skip] executed schedule chart - no intervals: {event_path.name}")
         return
 
-    intervals = intervals.sort_values(["operator", "start"]).reset_index(drop=True)
+    intervals = intervals.sort_values(["operator", "start"], kind="stable").reset_index(drop=True)
     operators = sorted(intervals["operator"].unique())
     y_positions = {operator: index * 10 for index, operator in enumerate(operators)}
     colors = {
@@ -1724,7 +1724,7 @@ def _executed_schedule_variation_charts() -> None:
         event_logs = discover_seed_files(bases["event_log"])
         if not event_logs:
             continue
-        event_path = max(event_logs, key=lambda path: path.stat().st_mtime)
+        event_path = example_event_log(event_logs)
         _executed_schedule_variation_chart(
             event_path=event_path,
             chart_name=f"{experiment_name}: Executed Schedule, Stochastic Time Variation, and Recovery",
@@ -1767,7 +1767,7 @@ def _post_simulation_schedule_chart(
     if not task_intervals.empty:
         fig, ax = plt.subplots(figsize=(16, max(3.6, 1.6 + 1.2 * len(operators))))
         seen: set[str] = set()
-        for _, row in task_intervals.sort_values(["operator", "start"]).iterrows():
+        for _, row in task_intervals.sort_values(["operator", "start"], kind="stable").iterrows():
             operator = str(row["operator"])
             start = float(row["start"])
             actual = float(row["actual_duration"])
@@ -1839,7 +1839,7 @@ def _post_simulation_schedule_chart(
 
     fig, ax = plt.subplots(figsize=(16, max(3.6, 1.6 + 1.2 * len(operators))))
     seen: set[str] = set()
-    for _, row in visible.sort_values(["operator", "start"]).iterrows():
+    for _, row in visible.sort_values(["operator", "start"], kind="stable").iterrows():
         operator = str(row["operator"])
         activity_type = str(row["activity_type"])
         label = activity_type.title()
@@ -1875,7 +1875,7 @@ def _post_simulation_schedule_charts() -> None:
         event_logs = discover_seed_files(bases["event_log"])
         if not event_logs:
             continue
-        event_path = max(event_logs, key=lambda path: path.stat().st_mtime)
+        event_path = example_event_log(event_logs)
         _post_simulation_schedule_chart(
             event_path=event_path,
             experiment_name=experiment_name,
@@ -1942,7 +1942,7 @@ def _seed_one_policy_schedule_chart(
     figure, axis = plt.subplots(figsize=(20, 6.8))
     bar_height = 0.62
 
-    for _, row in intervals.sort_values(["operator", "start"]).iterrows():
+    for _, row in intervals.sort_values(["operator", "start"], kind="stable").iterrows():
         operator = str(row["operator"])
         activity_type = str(row["activity_type"])
         start = float(row["start"])
@@ -2212,7 +2212,7 @@ def _build_predicted_fatigue_trace_from_event_log(
     rows = []
 
     for operator_name, group in event_df.groupby("operator", sort=False):
-        group = group.sort_values("timestamp").reset_index(drop=True)
+        group = group.sort_values("timestamp", kind="stable").reset_index(drop=True)
 
         td_norm_cumsum = 0.0
         break_occurred_current_shift = 0
@@ -2325,7 +2325,7 @@ def _current_vs_predicted_fatigue_chart_for_experiment(
     for operator_name in ["OperatorA", "OperatorB"]:
         predicted_group = prediction_df[
             prediction_df["operator"] == operator_name
-        ].sort_values("timestamp")
+        ].sort_values("timestamp", kind="stable")
 
         if not predicted_group.empty:
             ax.plot(
@@ -2389,7 +2389,7 @@ def _current_vs_predicted_fatigue_charts() -> None:
 
         # One trajectory must come from one seed. Use the most recent run
         # instead of silently plotting an outdated legacy CSV.
-        event_path = max(event_logs, key=lambda path: path.stat().st_mtime)
+        event_path = example_event_log(event_logs)
         print(f"  prediction trace source: {event_path.name}")
 
         _current_vs_predicted_fatigue_chart_for_experiment(
@@ -2474,6 +2474,17 @@ def discover_seed_files(base_name: str, suffix: str = ".csv") -> list[Path]:
         return seed_files
     legacy = DATA_DIR / f"{base_name}{suffix}"
     return [legacy] if legacy.exists() else []
+
+
+EXAMPLE_SEED = 1
+
+
+def example_event_log(event_logs: list[Path]) -> Path:
+    """Pick the log of EXAMPLE_SEED for the single-run charts (independent of file times)."""
+    for path in event_logs:
+        if path.stem.endswith(f"_s{EXAMPLE_SEED}"):
+            return path
+    return event_logs[0]
 
 
 def index_seed_files(paths: list[Path], base_name: str) -> dict[str, Path]:
@@ -2805,7 +2816,7 @@ def _operator_fatigue_metrics(event_df: pd.DataFrame) -> list[dict]:
     rows: list[dict] = []
 
     for operator, group in df.groupby("operator", sort=True):
-        group = group.sort_values("timestamp").reset_index(drop=True)
+        group = group.sort_values("timestamp", kind="stable").reset_index(drop=True)
         timestamps = group["timestamp"].to_numpy(dtype=float)
         fatigue = group["fatigue"].to_numpy(dtype=float)
 
@@ -3028,7 +3039,7 @@ def _operator_fatigue_charts() -> None:
         for ax, experiment in zip(axes_flat, trace_experiments):
             trace = representative_traces[experiment]
             for operator in operators:
-                group = trace[trace["operator"] == operator].sort_values("timestamp")
+                group = trace[trace["operator"] == operator].sort_values("timestamp", kind="stable")
                 if group.empty:
                     continue
                 ax.plot(

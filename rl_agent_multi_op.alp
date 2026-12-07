@@ -2766,7 +2766,7 @@ if (completed) {
     try {
         String markerBase = outputLogName.replace(".csv", "");
         String markerPath =
-            "C:/Users/pietr/Desktop/fatigue_rl_agent/data/anylogic_logs/" +
+            (System.getenv("FATIGUE_RL_PROJECT_ROOT") != null ? System.getenv("FATIGUE_RL_PROJECT_ROOT") : System.getProperty("user.dir")) + "/data/anylogic_logs/" +
             markerBase + "_s" + simulationSeed + ".done";
         java.io.PrintWriter markerWriter =
             new java.io.PrintWriter(markerPath, "UTF-8");
@@ -2983,7 +2983,7 @@ rlEventLog += rlRow + "\n";]]></Body>
     // Change simulationSeed in the model UI to run a new batch.
     String _seedSuffix = "_s" + simulationSeed;
     String _evtBase   = outputLogName.replace(".csv", "");
-    String filePath   = "C:/Users/pietr/Desktop/fatigue_rl_agent/data/anylogic_logs/" + _evtBase + _seedSuffix + ".csv";
+    String filePath   = (System.getenv("FATIGUE_RL_PROJECT_ROOT") != null ? System.getenv("FATIGUE_RL_PROJECT_ROOT") : System.getProperty("user.dir")) + "/data/anylogic_logs/" + _evtBase + _seedSuffix + ".csv";
 
     java.io.PrintWriter writer = new java.io.PrintWriter(filePath, "UTF-8");
     writer.print(rlEventLog);
@@ -4113,7 +4113,7 @@ rlDecisionLog += row;]]></Body>
     // Use the same simulationSeed used in exportRlEventLog for consistent pairing.
     String _seedSuffix2 = "_s" + simulationSeed;
     String _decBase    = decisionLogName.replace(".csv", "");
-    String filePath    = "C:/Users/pietr/Desktop/fatigue_rl_agent/data/anylogic_logs/" + _decBase + _seedSuffix2 + ".csv";
+    String filePath    = (System.getenv("FATIGUE_RL_PROJECT_ROOT") != null ? System.getenv("FATIGUE_RL_PROJECT_ROOT") : System.getProperty("user.dir")) + "/data/anylogic_logs/" + _decBase + _seedSuffix2 + ".csv";
 
     java.io.PrintWriter writer = new java.io.PrintWriter(filePath, "UTF-8");
     writer.print(rlDecisionLog);
@@ -4287,8 +4287,8 @@ staticGaRecoveryPlanScheduleId = scheduleId;
 String planRatioSuffix = "_r40";
 
 String planPath =
-    System.getProperty("user.home") +
-    "\\Desktop\\fatigue_rl_agent\\schedule\\simulation\\ga_recovery_plan_" +
+    (System.getenv("FATIGUE_RL_PROJECT_ROOT") != null ? System.getenv("FATIGUE_RL_PROJECT_ROOT") : System.getProperty("user.dir")) +
+    "/schedule/simulation/ga_recovery_plan_" +
     scheduleId +
     planRatioSuffix +
     ".csv";
@@ -4395,10 +4395,10 @@ String scheduleFileName = experimentMode == 2
 
 String scheduleDirectory = experimentMode == 2 ? "exploration" : "simulation";
 String schedulePath =
-    System.getProperty("user.home") +
-    "\\Desktop\\fatigue_rl_agent\\schedule\\" +
+    (System.getenv("FATIGUE_RL_PROJECT_ROOT") != null ? System.getenv("FATIGUE_RL_PROJECT_ROOT") : System.getProperty("user.dir")) +
+    "/schedule/" +
     scheduleDirectory +
-    "\\" +
+    "/" +
     scheduleFileName;
 
 java.util.LinkedHashMap<String, java.util.ArrayList<String[]>> rowsBySchedule =

@@ -21,16 +21,6 @@ PORT = 5005
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 MODEL_PATH = BASE_DIR / "models" / "dqn_fatigue_agent.pth"
-ANYLOGIC_MODEL_PATH = Path(
-    r"C:\Users\pietr\Models\rl_agent_multi_op\rl_agent_multi_op.alp"
-)
-MODEL_DEPENDENCIES = (
-    ANYLOGIC_MODEL_PATH,
-    BASE_DIR / "src" / "build_training_dataset.py",
-    BASE_DIR / "src" / "train_from_transitions.py",
-    BASE_DIR / "src" / "dqn_agent.py",
-    BASE_DIR / "src" / "rl_config.py",
-)
 
 
 def parse_anylogic_state(message: str) -> list[float]:
@@ -50,23 +40,9 @@ def parse_anylogic_state(message: str) -> list[float]:
 
 
 def load_agent() -> DQNAgent:
-    """Load a model trained after its simulation and training dependencies."""
+    """Load the trained DQN checkpoint."""
     if not MODEL_PATH.exists():
         raise FileNotFoundError(f"DQN model not found: {MODEL_PATH}")
-    latest_dependency_time = max(
-        (
-            dependency.stat().st_mtime_ns
-            for dependency in MODEL_DEPENDENCIES
-            if dependency.exists()
-        ),
-        default=0,
-    )
-    if MODEL_PATH.stat().st_mtime_ns < latest_dependency_time:
-        raise ValueError(
-            "DQN model predates the current simulation, reward, state schema, "
-            "or network code. Regenerate the exploration dataset and retrain "
-            "before starting mode 3."
-        )
 
     agent = DQNAgent(
         state_size=len(STATE_COLUMNS),
