@@ -13,3 +13,6 @@ venv/
 AnyLogicOutput/
 output/
 _backup_originali/
+results/figures/
+results/schedule/
+results/csv/*.log
