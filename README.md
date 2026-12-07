@@ -16,6 +16,7 @@ This project combines Python-generated job schedules, an AnyLogic simulation of 
 | `results/figures/` | Simulation and performance figures. |
 | `results/schedule/` | Figures of the generated schedules. |
 | `rl_agent_multi_op.alp` | AnyLogic simulation model. |
+| `docs/state_and_training.md` | The 33 state features, the exploration policy and the training settings. |
 
 The AnyLogic model reads schedules from `schedule/` and writes its logs to `data/anylogic_logs/`. Both paths are relative to the project root. The batch scripts pass the root to the model in the environment variable `FATIGUE_RL_PROJECT_ROOT`. When the model is run by hand, the root is the folder from which AnyLogic runs it, normally the folder of the `.alp` file.
 
